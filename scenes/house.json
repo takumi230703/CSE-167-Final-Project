@@ -1,0 +1,16 @@
+{
+  "background": [0.025, 0.04, 0.09],
+  "meshes": [
+    { "filename": "house-mesh.json" }
+  ],
+  "objects": [
+    {
+      "type": "mesh",
+      "index": 0,
+      "Kd": [0.27, 0.15, 0.09],
+      "Kr": [0.0, 0.0, 0.0]
+    }
+  ],
+  "lights": [],
+  "max_depth": 1
+}
