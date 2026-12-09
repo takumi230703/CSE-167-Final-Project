@@ -1,4 +1,5 @@
 import renderer_common;
+import lightning;
 float ellipsoidDensity(float3 p, float3 center, float3 radii) {
     float3 q = (p - center) / radii;
     return smoothstep(0.0, 1.0, 1.0 - dot(q, q));
@@ -35,6 +36,9 @@ void compute_main(uint2 tid : SV_DispatchThreadID,
                   StructuredBuffer<PointLight> lights,
                   uniform int num_lights,
                   uniform int max_depth,
+                  StructuredBuffer<float3> bolt_points,
+                  uniform int num_bolt_segments,
+                  uniform float progress,
                   RWTexture2D<float4> image) {
     uint width, height;
     image.GetDimensions(width, height);
@@ -120,6 +124,28 @@ void compute_main(uint2 tid : SV_DispatchThreadID,
             if (t > EPSILON && t < closestT) {
                 closestT = t;
                 color = shape.Kd;
+            }
+        }
+    }
+    if (progress > 0.0) {
+        float cutoffY = 2.0 - progress * (2.0 + 1.05);
+        for(int i = 0; i < num_bolt_segments; i++){
+            float3 A = bolt_points[2 * i];
+            float3 B = bolt_points[2 * i + 1];
+
+            if(A.y < cutoffY){continue;}
+            if(B.y < cutoffY){
+                float f = (A.y - cutoffY) / (A.y - B.y);
+                B = A + f * (B - A);
+            }
+
+            float tRay;
+            float dist = raySegmentDistance(rayOrigin, rayDir, A, B, tRay);
+            
+            if(dist < 0.03 && tRay < closestT){
+                color = float3(0.85, 0.9, 1.0);
+                closestT = tRay;
+
             }
         }
     }
