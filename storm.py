@@ -32,6 +32,7 @@ def main() -> None:
     import slangpy as spy
     import buffer
     import device
+    import lightning
     import image
     from renderer import scene
 
@@ -40,6 +41,10 @@ def main() -> None:
     shader = device.load_compute_shader(slang_device, str(shader_path))
     texture = buffer.create_texture_2d(slang_device, args.width, args.height)
     bindings, _, _ = scene.upload_scene(str(args.scene), shader.module, slang_device)
+    points = lightning.bolt_points()
+    bindings["bolt_points"] = buffer.structured_typed_buffer_from_numpy(slang_device, points, 'float3')
+    bindings["progress"] = 0.0
+    bindings["num_bolt_segments"] = len(points) // 2
 
     if args.time is not None:
         bindings["time"] = args.time
@@ -53,7 +58,7 @@ def main() -> None:
         )
 
     def update(elapsed_seconds, frame_bindings):
-        return {**frame_bindings, "time": elapsed_seconds}
+                return {**frame_bindings, "time": elapsed_seconds, "progress": lightning.progress(elapsed_seconds)}
 
     if args.output is None:
         import window
